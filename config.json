@@ -1,0 +1,9 @@
+{
+  "ai_integration": {
+    "providers": {
+      "ollama": {
+        "base_url": "http://localhost:11434"
+      }
+    }
+  }
+}
