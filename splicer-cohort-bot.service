@@ -1,0 +1,49 @@
+[Unit]
+Description=Splicer's Cohort Telegram Bot
+After=network.target splicer-cohort.service
+Wants=network.target
+PartOf=splicer-cohort.service
+
+[Service]
+Type=exec
+User=cohort
+Group=cohort
+WorkingDirectory=/opt/cohort-ai-vps-daemon
+Environment=PYTHONPATH=/opt/cohort-ai-vps-daemon
+Environment=CONFIG_FILE=/opt/cohort-ai-vps-daemon/config.json
+Environment=BOT_CONFIG_FILE=/opt/cohort-ai-vps-daemon/bot_config.json
+Environment=TELEGRAM_BOT_TOKEN_FILE=/opt/cohort-ai-vps-daemon/.bot_token
+ExecStart=/usr/bin/python3 -m bot.main --config /opt/cohort-ai-vps-daemon/bot_config.json
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=10s
+StartLimitInterval=300
+StartLimitBurst=3
+
+# Resource limits for bot service
+CPUQuota=100%
+MemoryLimit=1G
+MemoryHigh=512M
+TasksMax=50
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/cohort-ai-vps-daemon /var/log/cohort-daemon
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=splicer-cohort-bot
+
+[Install]
+WantedBy=multi-user.target
