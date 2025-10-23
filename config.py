@@ -233,9 +233,13 @@ class MemoryCompressionSettings(BaseModel):
     """Memory compression configuration"""
     auto_compress_enabled: bool = Field(default=True)
     compress_after_days: int = Field(default=14)
-    default_summary_format: SummaryFormat = Field(default=SummaryFormat.BRIEF)
+    default_summary_format: str = Field(default="brief")
     max_compression_batch_size: int = Field(default=50)
     compression_schedule: str = Field(default="0 1 * * *")
+
+    if PydanticAvailable:
+        class Config:
+            arbitrary_types_allowed = True
 
 class MemoryReflectionSettings(BaseModel):
     """Memory reflection configuration"""
@@ -303,13 +307,17 @@ class SecuritySettings(BaseModel):
 
 class LoggingSettings(BaseModel):
     """Logging configuration"""
-    level: LogLevel = Field(default=LogLevel.INFO)
+    level: str = Field(default="INFO")
     format: str = Field(default="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
     file_path: Optional[str] = Field(default=None)
     max_file_size: int = Field(default=10485760)
     backup_count: int = Field(default=5)
     enable_console: bool = Field(default=True)
     enable_file: bool = Field(default=False)
+
+    if PydanticAvailable:
+        class Config:
+            arbitrary_types_allowed = True
 
 class HealthCheckSettings(BaseModel):
     """Health check configuration"""
@@ -601,9 +609,9 @@ class ConfigurationManager:
 
             # Validate database URL format
             if config.database.url:
-                url = str(config.database.url)
-                if url != "***masked***" and not any(url.startswith(prefix) for prefix in ['sqlite://', 'postgresql://', 'mysql://', 'sqlite+aiosqlite://']):
-                    errors.append("Invalid database URL format")
+                url = config.database.url.get_secret_value() if hasattr(config.database.url, 'get_secret_value') else str(config.database.url)
+                if url != "***masked***" and not any(url.startswith(prefix) for prefix in ['sqlite://', 'postgresql://', 'mysql://', 'sqlite+aiosqlite://', 'sqlite:///']):
+                    errors.append(f"Invalid database URL format: {url}")
 
         except Exception as e:
             errors.append(f"Configuration validation error: {str(e)}")

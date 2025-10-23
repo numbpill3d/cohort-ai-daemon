@@ -15,6 +15,8 @@ import asyncio
 from typing import Dict, Any, Optional
 from datetime import datetime, timedelta
 
+from config import get_splicer_config, check_config_health
+from config_validator import validate_configuration
 from fastapi import APIRouter, HTTPException, Depends, status, WebSocket, WebSocketDisconnect
 from fastapi.responses import StreamingResponse
 
@@ -202,6 +204,59 @@ class StatusManager:
         except Exception as e:
             logger.error(f"Error getting system metrics: {e}")
             return {"error": str(e)}
+    async def check_config_health(self) -> ComponentHealth:
+        """Check configuration system health"""
+        try:
+        # Check all components concurrently (including config)
+        tasks = [
+            self.check_database_health(),
+            self.check_ai_provider_health(),
+            self.check_scheduler_health(),
+            self.check_memory_system_health(),
+            self.check_config_health()
+        ]
+            # Get configuration health
+            health_status = await check_config_health()
+        for i, result in enumerate(results):
+            if isinstance(result, Exception):
+                # Handle failed health checks
+                component_names = ["database", "ai_providers", "scheduler", "memory_system", "configuration"]
+                components.append(ComponentHealth(
+                    name=component_names[i],
+                    status=ComponentStatus.UNKNOWN,
+                    message=f"Health check failed: {str(result)}",
+                    last_check=datetime.utcnow()
+                ))
+            else:
+                components.append(result)
+
+            if health_status.get("status") == "healthy":
+                return ComponentHealth(
+                    name="configuration",
+                    status=ComponentStatus.HEALTHY,
+                    message="Configuration system healthy",
+                    last_check=datetime.utcnow(),
+                    metrics={
+                        "auto_reload": health_status.get("details", {}).get("auto_reload_enabled", False),
+                        "environment": health_status.get("details", {}).get("environment", "unknown")
+                    }
+                )
+            else:
+                return ComponentHealth(
+                    name="configuration",
+                    status=ComponentStatus.DEGRADED,
+                    message=f"Configuration issues: {health_status.get('message', 'Unknown issues')}",
+                    last_check=datetime.utcnow(),
+                    metrics=health_status.get("details", {})
+                )
+        except Exception as e:
+            logger.error(f"Configuration health check failed: {e}")
+            return ComponentHealth(
+                name="configuration",
+                status=ComponentStatus.UNHEALTHY,
+                message=f"Configuration check failed: {str(e)}",
+                last_check=datetime.utcnow()
+            )
 
     async def get_all_component_health(self) -> List[ComponentHealth]:
         """Get health status for all components"""
@@ -443,6 +498,150 @@ async def websocket_status(websocket: WebSocket):
     except Exception as e:
         logger.error(f"WebSocket error: {str(e)}")
     finally:
+@router.get("/config/health", response_model=BaseResponse, tags=["Status"])
+@require_read
+async def get_config_health(api_key: APIKey = Depends(get_api_key)) -> BaseResponse:
+    """
+    Get configuration health and validation status.
+
+    Returns configuration health checks and validation results.
+    """
+    try:
+        logger.info("Configuration health request received")
+
+        # Get configuration health
+        health_status = await check_config_health()
+
+        return BaseResponse(
+            success=True,
+            message="Configuration health retrieved successfully",
+            data=health_status,
+            timestamp=datetime.utcnow()
+        )
+
+    except Exception as e:
+        logger.error(f"Error getting configuration health: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to get configuration health: {str(e)}"
+        )
+
+@router.post("/config/validate", response_model=BaseResponse, tags=["Status"])
+@require_read
+async def validate_config(api_key: APIKey = Depends(get_api_key)) -> BaseResponse:
+    """
+    Validate current configuration.
+
+    Returns detailed validation results for the current configuration.
+    """
+    try:
+        logger.info("Configuration validation request received")
+
+        # Get current configuration
+        config = await get_splicer_config()
+
+        # Validate configuration
+        validation_result = validate_configuration(config)
+
+        # Prepare response
+        response_data = {
+            "validation": validation_result,
+            "config_loaded": config is not None
+        }
+
+        # Determine success based on validation
+        success = validation_result.get("valid", False)
+        message = "Configuration validation completed" + (" successfully" if success else " with errors")
+
+        return BaseResponse(
+            success=success,
+            message=message,
+            data=response_data,
+            timestamp=datetime.utcnow()
+        )
+
+    except Exception as e:
+        logger.error(f"Error validating configuration: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to validate configuration: {str(e)}"
+        )
+
+@router.get("/config/status", response_model=BaseResponse, tags=["Status"])
+@require_read
+async def get_config_status(api_key: APIKey = Depends(get_api_key)) -> BaseResponse:
+    """
+    Get configuration status and summary.
+
+    Returns configuration status, version, and key settings summary.
+    """
+    try:
+        logger.info("Configuration status request received")
+
+        # Get current configuration
+        config = await get_splicer_config()
+
+        if not config:
+            return BaseResponse(
+                success=False,
+                message="Configuration not loaded",
+                timestamp=datetime.utcnow()
+            )
+
+        # Create summary (without sensitive data)
+        config_summary = {
+            "environment": config.runtime.environment,
+            "debug_mode": config.runtime.debug_mode,
+            "auto_reload": config.runtime.auto_reload,
+            "config_file": config.runtime.config_file,
+            "components": {
+                "database": "configured" if config.database.url and str(config.database.url) != "***masked***" else "not_configured",
+                "ai_providers": {
+                    "ollama": config.ai.ollama.enabled,
+                    "openai": config.ai.openai.enabled,
+                    "claude": config.ai.claude.enabled,
+                    "default": config.ai.default_provider
+                },
+                "bot": {
+                    "enabled": config.bot.telegram.bot_token is not None and str(config.bot.telegram.bot_token) != "***masked***",
+                    "webhook_enabled": config.bot.telegram.enable_webhook
+                },
+                "scheduler": {
+                    "enabled": config.scheduler.enabled,
+                    "interval_range": f"{config.scheduler.interval_minutes_min}-{config.scheduler.interval_minutes_max}min"
+                },
+                "memory": {
+                    "cleanup_enabled": config.memory.cleanup.auto_cleanup_enabled,
+                    "compression_enabled": config.memory.compression.auto_compress_enabled
+                },
+                "api": {
+                    "enabled": config.api.enabled,
+                    "port": config.api.port
+                },
+                "logging": {
+                    "level": config.logging.level,
+                    "file_enabled": config.logging.enable_file
+                },
+                "health_checks": {
+                    "enabled": config.health_check.enabled,
+                    "interval": f"{config.health_check.interval_seconds}s"
+                }
+            }
+        }
+
+        return BaseResponse(
+            success=True,
+            message="Configuration status retrieved successfully",
+            data=config_summary,
+            timestamp=datetime.utcnow()
+        )
+
+    except Exception as e:
+        logger.error(f"Error getting configuration status: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to get configuration status: {str(e)}"
+        )
         status_manager.websocket_connections.discard(websocket)
 
 @router.get("/diagnostics", response_model=BaseResponse, tags=["Status"])
