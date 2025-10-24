@@ -207,28 +207,8 @@ class StatusManager:
     async def check_config_health(self) -> ComponentHealth:
         """Check configuration system health"""
         try:
-        # Check all components concurrently (including config)
-        tasks = [
-            self.check_database_health(),
-            self.check_ai_provider_health(),
-            self.check_scheduler_health(),
-            self.check_memory_system_health(),
-            self.check_config_health()
-        ]
             # Get configuration health
             health_status = await check_config_health()
-        for i, result in enumerate(results):
-            if isinstance(result, Exception):
-                # Handle failed health checks
-                component_names = ["database", "ai_providers", "scheduler", "memory_system", "configuration"]
-                components.append(ComponentHealth(
-                    name=component_names[i],
-                    status=ComponentStatus.UNKNOWN,
-                    message=f"Health check failed: {str(result)}",
-                    last_check=datetime.utcnow()
-                ))
-            else:
-                components.append(result)
 
             if health_status.get("status") == "healthy":
                 return ComponentHealth(
@@ -498,6 +478,8 @@ async def websocket_status(websocket: WebSocket):
     except Exception as e:
         logger.error(f"WebSocket error: {str(e)}")
     finally:
+        status_manager.websocket_connections.discard(websocket)
+
 @router.get("/config/health", response_model=BaseResponse, tags=["Status"])
 @require_read
 async def get_config_health(api_key: APIKey = Depends(get_api_key)) -> BaseResponse:
@@ -642,8 +624,6 @@ async def get_config_status(api_key: APIKey = Depends(get_api_key)) -> BaseRespo
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to get configuration status: {str(e)}"
         )
-        status_manager.websocket_connections.discard(websocket)
-
 @router.get("/diagnostics", response_model=BaseResponse, tags=["Status"])
 @require_read
 async def get_diagnostics(api_key: APIKey = Depends(get_api_key)) -> BaseResponse:
