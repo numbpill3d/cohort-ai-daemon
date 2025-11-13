@@ -42,6 +42,18 @@ check_root() {
     fi
 }
 
+# Detect distribution
+detect_distro() {
+    if [ -f /etc/os-release ]; then
+        . /etc/os-release
+        DISTRO=$ID
+        log_info "Detected distribution: $NAME"
+    else
+        log_warning "Cannot detect distribution, assuming Ubuntu/Debian"
+        DISTRO="ubuntu"
+    fi
+}
+
 # Secure file permissions
 secure_permissions() {
     log_info "Securing file permissions..."
@@ -207,7 +219,11 @@ EOF
 update_system() {
     log_info "Checking for security updates..."
 
-    if command -v apt-get &> /dev/null; then
+    if command -v pacman &> /dev/null; then
+        pacman -Syu --noconfirm
+        log_success "System updated (pacman)"
+
+    elif command -v apt-get &> /dev/null; then
         apt-get update && apt-get upgrade -y
         log_success "System updated (apt)"
 
@@ -220,7 +236,7 @@ update_system() {
         log_success "System updated (dnf)"
 
     else
-        log_warning "Package manager not detected (apt/yum/dnf)"
+        log_warning "Package manager not detected (pacman/apt/yum/dnf)"
         log_warning "Please update system manually"
     fi
 }
@@ -251,7 +267,9 @@ setup_audit() {
 install_fail2ban() {
     log_info "Installing Fail2Ban..."
 
-    if command -v apt-get &> /dev/null; then
+    if command -v pacman &> /dev/null; then
+        pacman -S --noconfirm fail2ban || log_warning "Fail2Ban installation failed"
+    elif command -v apt-get &> /dev/null; then
         apt-get install -y fail2ban
     elif command -v yum &> /dev/null; then
         yum install -y fail2ban
@@ -264,7 +282,7 @@ install_fail2ban() {
         systemctl start fail2ban
         log_success "Fail2Ban installed and started"
     else
-        log_warning "Fail2Ban installation failed"
+        log_warning "Fail2Ban installation failed or not available"
     fi
 }
 
@@ -273,6 +291,7 @@ main() {
     log_info "Starting Security Hardening for Splicer's Cohort"
 
     check_root
+    detect_distro
     secure_permissions
     configure_firewall
     disable_services

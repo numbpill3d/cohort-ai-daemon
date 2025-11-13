@@ -14,9 +14,9 @@ The deployment consists of two systemd services:
 ## Prerequisites
 
 ### System Requirements
-- Ubuntu/Debian or RHEL/CentOS Linux distribution
+- Ubuntu/Debian, Arch Linux, EndeavourOS, or RHEL/CentOS Linux distribution
 - systemd (most modern Linux distributions)
-- Python 3.8 or higher
+- Python 3.9 or higher (Python 3.11+ for Arch/EndeavourOS)
 - Root or sudo access for installation
 
 ### Network Requirements
@@ -28,6 +28,7 @@ The deployment consists of two systemd services:
 
 ### 1. Prepare Your VPS
 
+**For Ubuntu/Debian:**
 ```bash
 # Update system
 sudo apt update && sudo apt upgrade -y
@@ -38,6 +39,19 @@ sudo apt install -y python3 python3-pip python3-venv ufw curl
 # Install Python dependencies (adjust paths as needed)
 cd /path/to/your/cohort/project
 pip3 install -r requirements.txt
+```
+
+**For Arch Linux/EndeavourOS:**
+```bash
+# Update system
+sudo pacman -Syu
+
+# Install required packages
+sudo pacman -S --needed python python-pip python-virtualenv ufw curl base-devel
+
+# Install Python dependencies (adjust paths as needed)
+cd /path/to/your/cohort/project
+pip install -r requirements.txt
 ```
 
 ### 2. Configure Application
@@ -438,4 +452,4 @@ sudo systemctl edit splicer-cohort-test.service
 
 ---
 
-**Note**: This deployment is designed for Ubuntu/Debian systems. For RHEL/CentOS, adjust package installation commands and paths as needed.
+**Note**: This deployment supports Ubuntu/Debian, Arch Linux, and EndeavourOS systems. Package manager commands are provided for both apt (Ubuntu/Debian) and pacman (Arch/EndeavourOS). For RHEL/CentOS, use yum or dnf instead and adjust paths as needed.

@@ -42,6 +42,18 @@ check_root() {
     fi
 }
 
+# Detect distribution
+detect_distro() {
+    if [ -f /etc/os-release ]; then
+        . /etc/os-release
+        DISTRO=$ID
+        log_info "Detected distribution: $NAME"
+    else
+        log_warning "Cannot detect distribution, assuming Ubuntu/Debian"
+        DISTRO="ubuntu"
+    fi
+}
+
 # Validate system requirements
 validate_system() {
     log_info "Validating system requirements..."
@@ -52,15 +64,35 @@ validate_system() {
         exit 1
     fi
 
-    # Check Python 3
-    if ! command -v python3 &> /dev/null; then
-        log_error "python3 not found. Please install Python 3."
+    # Check Python (both python3 and python)
+    if command -v python3 &> /dev/null; then
+        PYTHON_CMD="python3"
+        log_info "Found python3"
+    elif command -v python &> /dev/null; then
+        PYTHON_CMD="python"
+        log_info "Found python"
+    else
+        log_error "Python not found. Please install Python 3.9+"
+        log_info "For Ubuntu/Debian: sudo apt install python3"
+        log_info "For Arch/EndeavourOS: sudo pacman -S python"
         exit 1
     fi
 
-    # Check pip
-    if ! command -v pip3 &> /dev/null; then
-        log_error "pip3 not found. Please install pip3."
+    # Check Python version
+    PYTHON_VERSION=$($PYTHON_CMD --version 2>&1 | awk '{print $2}' | cut -d. -f1,2)
+    log_info "Python version: $PYTHON_VERSION"
+
+    # Check pip (both pip3 and pip)
+    if command -v pip3 &> /dev/null; then
+        PIP_CMD="pip3"
+        log_info "Found pip3"
+    elif command -v pip &> /dev/null; then
+        PIP_CMD="pip"
+        log_info "Found pip"
+    else
+        log_error "pip not found. Please install pip."
+        log_info "For Ubuntu/Debian: sudo apt install python3-pip"
+        log_info "For Arch/EndeavourOS: sudo pacman -S python-pip"
         exit 1
     fi
 
@@ -224,6 +256,7 @@ main() {
     log_info "Starting Splicer's Cohort Service Installation"
 
     check_root
+    detect_distro
     validate_system
     create_service_user
     setup_directories

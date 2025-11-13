@@ -62,8 +62,8 @@ This system combines multiple AI providers (Ollama, OpenAI, Anthropic), intellig
 
 ### Prerequisites
 
-- **Ubuntu VPS** (20.04 LTS or higher) or compatible Linux distribution
-- **Python 3.8+**
+- **Linux VPS**: Ubuntu 20.04+ LTS, Arch Linux, EndeavourOS, or compatible distribution
+- **Python 3.9+** (Python 3.11+ recommended, Python 3.13+ for Arch/EndeavourOS)
 - **4GB RAM minimum** (8GB recommended for production)
 - **Root/sudo access** for system service installation
 - **Internet access** for AI providers and Telegram API
@@ -87,6 +87,7 @@ sudo systemctl start splicer-cohort-bot.service
 
 #### 1. System Preparation
 
+**For Ubuntu/Debian:**
 ```bash
 # Update system packages
 sudo apt update && sudo apt upgrade -y
@@ -102,22 +103,47 @@ sudo systemctl start ollama
 sudo systemctl enable ollama
 ```
 
+**For Arch Linux/EndeavourOS:**
+```bash
+# Update system packages
+sudo pacman -Syu
+
+# Install required system packages
+sudo pacman -S --needed python python-pip python-virtualenv ufw curl wget git base-devel
+
+# Install Ollama (available in official repos)
+sudo pacman -S ollama
+# For NVIDIA GPU support: sudo pacman -S ollama-cuda
+# For AMD GPU support: sudo pacman -S ollama-rocm
+
+# Start Ollama service
+sudo systemctl start ollama
+sudo systemctl enable ollama
+```
+
 #### 2. Project Setup
 
 ```bash
-# Clone repository
+# Clone repository (replace with your actual repo URL)
 git clone https://github.com/your-repo/splicer-cohort.git
 cd splicer-cohort
 
 # Create virtual environment
-python3 -m venv venv
+# For Ubuntu/Debian: python3 -m venv venv
+# For Arch/EndeavourOS: python -m venv venv
+python3 -m venv venv  # Use 'python' on Arch if 'python3' command not found
+
+# Activate virtual environment
 source venv/bin/activate
+
+# Upgrade pip to latest version
+pip install --upgrade pip
 
 # Install Python dependencies
 pip install -r requirements.txt
 
 # Initialize database
-python3 -c "from database import initialize_db; import asyncio; asyncio.run(initialize_db())"
+python -c "from database import initialize_db; import asyncio; asyncio.run(initialize_db())"
 ```
 
 #### 3. Configuration
@@ -184,6 +210,310 @@ sudo journalctl -u splicer-cohort.service -n 20
 sudo journalctl -u splicer-cohort-bot.service -n 20
 
 # Test bot functionality (send /start to your bot)
+```
+
+---
+
+## 📖 Complete Step-by-Step Installation Guide
+
+This section provides a comprehensive walkthrough for first-time users.
+
+### Step 1: VPS Setup and Access
+
+1. **Obtain a VPS** from a provider (DigitalOcean, Linode, Vultr, etc.)
+2. **Choose your OS**: Ubuntu 20.04+, Arch Linux, or EndeavourOS
+3. **Connect via SSH**:
+   ```bash
+   ssh root@your-vps-ip-address
+   # Or: ssh your-username@your-vps-ip-address
+   ```
+
+### Step 2: Initial System Configuration
+
+**For Ubuntu/Debian:**
+```bash
+# Update package lists and upgrade system
+sudo apt update && sudo apt upgrade -y
+
+# Install essential packages
+sudo apt install -y python3 python3-pip python3-venv git curl wget ufw
+
+# Verify Python version (should be 3.9+)
+python3 --version
+```
+
+**For Arch Linux/EndeavourOS:**
+```bash
+# Update system
+sudo pacman -Syu
+
+# Install essential packages
+sudo pacman -S --needed python python-pip python-virtualenv git curl wget ufw base-devel
+
+# Verify Python version (should be 3.11+)
+python --version
+```
+
+### Step 3: Install Ollama for Local AI
+
+**For Ubuntu/Debian:**
+```bash
+# Install Ollama using official script
+curl -fsSL https://ollama.ai/install.sh | sh
+
+# Verify installation
+ollama --version
+```
+
+**For Arch Linux/EndeavourOS:**
+```bash
+# Install from official repository
+sudo pacman -S ollama
+
+# For GPU support (optional):
+# NVIDIA: sudo pacman -S ollama-cuda
+# AMD: sudo pacman -S ollama-rocm
+
+# Verify installation
+ollama --version
+```
+
+**Start and Enable Ollama Service:**
+```bash
+sudo systemctl start ollama
+sudo systemctl enable ollama
+sudo systemctl status ollama  # Verify it's running
+```
+
+**Pull a Default Model:**
+```bash
+# Pull llama2 (default model) - this may take a few minutes
+ollama pull llama2
+
+# Or use a smaller model for testing:
+# ollama pull llama2:7b
+
+# List available models
+ollama list
+```
+
+### Step 4: Clone and Setup Project
+
+```bash
+# Navigate to desired installation directory
+cd /opt  # Or any directory you prefer
+
+# Clone the repository (replace URL with actual repo)
+git clone https://github.com/your-repo/cohort-ai-vps-daemon.git
+cd cohort-ai-vps-daemon
+
+# Verify files are present
+ls -la
+```
+
+### Step 5: Create Python Virtual Environment
+
+```bash
+# Create virtual environment
+python3 -m venv venv  # Use 'python' on Arch if needed
+
+# Activate virtual environment
+source venv/bin/activate
+
+# Your prompt should now show (venv) prefix
+# Upgrade pip
+pip install --upgrade pip
+```
+
+### Step 6: Install Python Dependencies
+
+```bash
+# Install all required dependencies
+pip install -r requirements.txt
+
+# This may take several minutes
+# Verify installation
+pip list | grep fastapi
+```
+
+### Step 7: Configure the Application
+
+**Create Configuration Files:**
+```bash
+# Check if example configs exist
+ls -la *.json*
+
+# If .example files exist, copy them:
+# cp config.json.example config.json
+# cp api_config.json.example api_config.json
+# cp bot_config.json.example bot_config.json
+
+# Verify config files
+cat config.json
+```
+
+**Edit Main Configuration:**
+```bash
+# Edit with your preferred editor (nano, vim, etc.)
+nano config.json
+
+# Key settings to configure:
+# - AI provider settings (Ollama, OpenAI, Anthropic)
+# - Database path
+# - Scheduler settings
+```
+
+**Setup Telegram Bot Token:**
+```bash
+# Method 1: Environment variable (temporary)
+export TELEGRAM_BOT_TOKEN="your_bot_token_from_botfather"
+
+# Method 2: Secure file (recommended for production)
+echo "your_bot_token_from_botfather" > .bot_token
+chmod 600 .bot_token
+
+# To get a bot token:
+# 1. Open Telegram and search for @BotFather
+# 2. Send /newbot and follow instructions
+# 3. Copy the token provided
+```
+
+### Step 8: Initialize the Database
+
+```bash
+# Make sure virtual environment is activated
+python -c "from database import initialize_db; import asyncio; asyncio.run(initialize_db())"
+
+# Verify database was created
+ls -la database.db
+```
+
+### Step 9: Test the Application
+
+**Test API Server:**
+```bash
+# Run in development mode
+python run_api.py --reload --host 127.0.0.1 --port 8000
+
+# In another terminal, test the API:
+curl http://localhost:8000/health
+# Should return JSON with status information
+
+# Press Ctrl+C to stop the server
+```
+
+**Test Bot (Optional):**
+```bash
+# If bot token is configured
+python -m bot.main --token YOUR_BOT_TOKEN --polling
+
+# Open Telegram and send /start to your bot
+# Press Ctrl+C to stop
+```
+
+### Step 10: Install as System Service
+
+```bash
+# Make install script executable
+chmod +x install-services.sh
+
+# Run installation (requires root)
+sudo ./install-services.sh
+
+# This will:
+# - Create service user
+# - Install systemd services
+# - Configure permissions
+# - Setup log rotation
+```
+
+### Step 11: Start Production Services
+
+```bash
+# Enable services to start on boot
+sudo systemctl enable splicer-cohort.service
+sudo systemctl enable splicer-cohort-bot.service
+
+# Start services
+sudo systemctl start splicer-cohort.service
+sudo systemctl start splicer-cohort-bot.service
+
+# Check status
+sudo systemctl status splicer-cohort.service
+sudo systemctl status splicer-cohort-bot.service
+```
+
+### Step 12: Verify Installation
+
+```bash
+# Check API health
+curl http://localhost:8000/health
+
+# Check service logs
+sudo journalctl -u splicer-cohort.service -n 20
+sudo journalctl -u splicer-cohort-bot.service -n 20
+
+# Test Telegram bot
+# Send /start to your bot in Telegram
+```
+
+### Step 13: Configure Firewall (Production)
+
+**For Ubuntu/Debian:**
+```bash
+# Enable UFW firewall
+sudo ufw enable
+sudo ufw allow ssh  # Don't lock yourself out!
+sudo ufw allow 8000/tcp  # API port
+sudo ufw status
+```
+
+**For Arch Linux/EndeavourOS:**
+```bash
+# Enable UFW firewall
+sudo systemctl enable ufw
+sudo systemctl start ufw
+sudo ufw enable
+sudo ufw allow ssh
+sudo ufw allow 8000/tcp
+sudo ufw status
+```
+
+### Step 14: Optional Security Hardening
+
+```bash
+# Make script executable
+chmod +x security-hardening.sh
+
+# Run security hardening (requires root)
+sudo ./security-hardening.sh
+
+# This applies:
+# - Secure file permissions
+# - Firewall rules
+# - SSH hardening
+# - Kernel security settings
+# - Fail2Ban setup
+```
+
+### Step 15: Ongoing Maintenance
+
+```bash
+# View logs in real-time
+sudo journalctl -u splicer-cohort.service -f
+
+# Restart services after config changes
+sudo systemctl restart splicer-cohort.service
+
+# Update the application
+cd /opt/cohort-ai-vps-daemon
+git pull
+source venv/bin/activate
+pip install -r requirements.txt --upgrade
+sudo systemctl restart splicer-cohort.service
+
+# Backup database
+cp database.db database.db.backup-$(date +%Y%m%d)
 ```
 
 ---
@@ -754,6 +1084,475 @@ Authorization: Bearer YOUR_KEY
 
 ---
 
+## 📱 Detailed Usage Guide
+
+This section provides comprehensive instructions for using Splicer's Cohort daemon.
+
+### Getting Started with the Telegram Bot
+
+#### 1. Finding Your Bot
+
+After installation, your bot is ready to use:
+1. Open Telegram
+2. Search for your bot using the username you created with @BotFather
+3. Click "Start" or send `/start` command
+
+#### 2. Initial Setup
+
+```
+You: /start
+Bot: Welcome to Splicer's Cohort! I'm your autonomous AI companion...
+```
+
+The bot will introduce itself and show available commands.
+
+### Basic Bot Commands
+
+#### `/start` - Initialize Conversation
+```
+/start
+```
+- Initializes your conversation session
+- Creates user profile in database
+- Shows welcome message and available commands
+
+#### `/help` - Get Help
+```
+/help
+```
+- Displays all available commands
+- Shows usage examples
+- Provides quick tips
+
+#### `/chat <message>` - Direct AI Conversation
+```
+/chat What are your thoughts on machine learning?
+```
+- Have direct conversations with the AI
+- AI remembers context from previous messages
+- Responses are based on configured AI provider (Ollama/OpenAI/Anthropic)
+
+**Examples:**
+```
+/chat Explain quantum computing in simple terms
+/chat What did we discuss yesterday?
+/chat Help me plan a Python project
+```
+
+#### `/memory [count]` - View Memories
+```
+/memory          # Shows last 10 memories
+/memory 20       # Shows last 20 memories
+```
+- View your conversation history
+- See importance scores for each memory
+- Memories are automatically compressed over time
+
+**Example output:**
+```
+Your Recent Memories:
+
+1. [Score: 9.2] Discussed quantum computing fundamentals
+   Date: 2025-01-13 14:30
+
+2. [Score: 8.5] Planned Python machine learning project
+   Date: 2025-01-13 12:15
+
+...
+```
+
+#### `/reflect` - View AI Reflections
+```
+/reflect
+```
+- See the AI's internal thoughts and insights
+- View autonomous reflections generated by the scheduler
+- Understand how the AI processes information
+
+**Example:**
+```
+You: /reflect
+Bot: Recent Reflections:
+
+Reflection 1: "After analyzing our conversations about...
+I've noticed a pattern in your learning style..."
+
+Reflection 2: "The discussions on quantum mechanics reveal..."
+```
+
+#### `/status` - System Status
+```
+/status
+```
+- Check daemon health
+- View system metrics
+- See active sessions and memory usage
+
+**Example output:**
+```
+System Status: ✅ Healthy
+
+Uptime: 3d 12h 45m
+Memory Usage: 342MB / 8GB
+Active Conversations: 7
+Total Memories: 1,247
+AI Provider: Ollama (llama2)
+Last Reflection: 15 minutes ago
+```
+
+### Advanced Usage
+
+#### Continuous Conversations
+
+You can have natural conversations without using `/chat`:
+```
+You: Hello! How are you today?
+Bot: I'm functioning well! How can I assist you?
+
+You: Tell me about your capabilities
+Bot: I have several key capabilities...
+```
+
+The bot automatically maintains conversation context and creates memories.
+
+#### Working with Memory
+
+**Checking Memory Statistics:**
+```
+You: /memory
+Bot: You have 150 memories stored
+     Average importance: 7.2/10
+     Most recent: 5 minutes ago
+```
+
+**Understanding Importance Scores:**
+- 9-10: Critical information (major decisions, key insights)
+- 7-8: Important (valuable conversations, learned concepts)
+- 5-6: Moderate (regular conversations)
+- 1-4: Low (casual chatter, greetings)
+
+### Using the REST API
+
+#### Basic API Interaction
+
+**1. Test API Health:**
+```bash
+curl http://your-vps-ip:8000/health
+```
+
+**2. Send a Chat Message:**
+```bash
+curl -X POST "http://your-vps-ip:8000/chat" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "message": "Hello, how are you?",
+    "user_id": 12345,
+    "temperature": 0.7
+  }'
+```
+
+**3. Get Memories:**
+```bash
+curl -X GET "http://your-vps-ip:8000/memory?user_id=12345&limit=10" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+**4. Generate Reflection:**
+```bash
+curl -X POST "http://your-vps-ip:8000/reflect" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_id": 12345,
+    "reflection_type": "daily",
+    "days_back": 7
+  }'
+```
+
+#### Accessing API Documentation
+
+Open in your browser:
+```
+http://your-vps-ip:8000/docs
+```
+
+This provides:
+- Interactive API testing
+- Full endpoint documentation
+- Request/response schemas
+- Authentication setup
+
+### Monitoring and Maintenance
+
+#### Checking Logs
+
+**Real-time log monitoring:**
+```bash
+# Main daemon logs
+sudo journalctl -u splicer-cohort.service -f
+
+# Bot service logs
+sudo journalctl -u splicer-cohort-bot.service -f
+
+# Last 50 lines
+sudo journalctl -u splicer-cohort.service -n 50
+```
+
+**Search logs:**
+```bash
+# Find errors
+sudo journalctl -u splicer-cohort.service | grep ERROR
+
+# Find specific user interactions
+sudo journalctl -u splicer-cohort-bot.service | grep "user_id: 12345"
+
+# View logs from specific time
+sudo journalctl -u splicer-cohort.service --since "2025-01-13 10:00"
+```
+
+#### Service Management
+
+**Start/Stop/Restart Services:**
+```bash
+# Start services
+sudo systemctl start splicer-cohort.service
+sudo systemctl start splicer-cohort-bot.service
+
+# Stop services
+sudo systemctl stop splicer-cohort.service
+sudo systemctl stop splicer-cohort-bot.service
+
+# Restart after config changes
+sudo systemctl restart splicer-cohort.service
+sudo systemctl restart splicer-cohort-bot.service
+
+# Check status
+sudo systemctl status splicer-cohort.service
+```
+
+**Using the Management Script:**
+```bash
+# Status check
+./cohort-service-manager.sh status
+
+# Restart all services
+./cohort-service-manager.sh restart
+
+# View logs
+./cohort-service-manager.sh logs
+
+# Health check
+./cohort-service-manager.sh health
+```
+
+### Configuration Updates
+
+#### Changing AI Provider
+
+**1. Edit configuration:**
+```bash
+nano /opt/cohort-ai-vps-daemon/config.json
+```
+
+**2. Change provider:**
+```json
+{
+  "ai": {
+    "default_provider": "openai",  // or "ollama", "anthropic"
+    "providers": {
+      "openai": {
+        "api_key": "your-key-here",
+        "model": "gpt-4",
+        "temperature": 0.7
+      }
+    }
+  }
+}
+```
+
+**3. Restart service:**
+```bash
+sudo systemctl restart splicer-cohort.service
+```
+
+#### Adjusting Scheduler Behavior
+
+```json
+{
+  "scheduler": {
+    "enabled": true,
+    "interval_minutes_min": 30,  // Minimum wait between autonomous actions
+    "interval_minutes_max": 60   // Maximum wait
+  }
+}
+```
+
+#### Bot Rate Limiting
+
+```json
+{
+  "rate_limit": {
+    "messages_per_minute": 20,
+    "enable_rate_limiting": true
+  }
+}
+```
+
+### Backup and Restore
+
+#### Database Backup
+
+**Manual backup:**
+```bash
+# Stop service
+sudo systemctl stop splicer-cohort.service
+
+# Copy database
+cp /opt/cohort-ai-vps-daemon/database.db \
+   /opt/cohort-ai-vps-daemon/backups/database-$(date +%Y%m%d-%H%M%S).db
+
+# Start service
+sudo systemctl start splicer-cohort.service
+```
+
+**Automated backup script:**
+```bash
+#!/bin/bash
+# Save as /opt/cohort-ai-vps-daemon/backup.sh
+
+BACKUP_DIR="/opt/cohort-ai-vps-daemon/backups"
+DATE=$(date +%Y%m%d-%H%M%S)
+DB_PATH="/opt/cohort-ai-vps-daemon/database.db"
+
+mkdir -p "$BACKUP_DIR"
+sqlite3 "$DB_PATH" ".backup '$BACKUP_DIR/database-$DATE.db'"
+
+# Keep only last 7 days of backups
+find "$BACKUP_DIR" -name "database-*.db" -mtime +7 -delete
+
+echo "Backup completed: $BACKUP_DIR/database-$DATE.db"
+```
+
+**Schedule with cron:**
+```bash
+# Edit crontab
+crontab -e
+
+# Add daily backup at 2 AM
+0 2 * * * /opt/cohort-ai-vps-daemon/backup.sh
+```
+
+#### Restore from Backup
+
+```bash
+# Stop service
+sudo systemctl stop splicer-cohort.service
+
+# Restore database
+cp /opt/cohort-ai-vps-daemon/backups/database-YYYYMMDD-HHMMSS.db \
+   /opt/cohort-ai-vps-daemon/database.db
+
+# Start service
+sudo systemctl start splicer-cohort.service
+```
+
+### Performance Optimization
+
+#### For Low-Memory VPS (4GB RAM):
+
+```json
+{
+  "database": {
+    "pool_size": 5,
+    "max_overflow": 10
+  },
+  "ai": {
+    "providers": {
+      "ollama": {
+        "model": "llama2:7b"  // Use smaller model
+      }
+    }
+  }
+}
+```
+
+#### For High-Performance VPS (8GB+ RAM):
+
+```json
+{
+  "database": {
+    "pool_size": 20,
+    "max_overflow": 30
+  },
+  "ai": {
+    "providers": {
+      "ollama": {
+        "model": "llama2:13b"  // Use larger model
+      }
+    }
+  }
+}
+```
+
+### Troubleshooting Common Issues
+
+#### Bot Not Responding
+
+1. **Check service status:**
+   ```bash
+   sudo systemctl status splicer-cohort-bot.service
+   ```
+
+2. **Verify token:**
+   ```bash
+   curl "https://api.telegram.org/bot$(cat .bot_token)/getMe"
+   ```
+
+3. **Check logs:**
+   ```bash
+   sudo journalctl -u splicer-cohort-bot.service -n 50
+   ```
+
+#### API Not Accessible
+
+1. **Verify service is running:**
+   ```bash
+   sudo systemctl status splicer-cohort.service
+   ```
+
+2. **Check port is open:**
+   ```bash
+   sudo netstat -tlnp | grep 8000
+   ```
+
+3. **Test locally:**
+   ```bash
+   curl http://localhost:8000/health
+   ```
+
+4. **Check firewall:**
+   ```bash
+   sudo ufw status
+   ```
+
+#### High Memory Usage
+
+1. **Check memory usage:**
+   ```bash
+   free -h
+   htop
+   ```
+
+2. **Restart services:**
+   ```bash
+   sudo systemctl restart splicer-cohort.service
+   ```
+
+3. **Reduce model size or adjust pool sizes in config**
+
+---
+
 ## 🆘 Troubleshooting
 
 ### Common Issues
@@ -1006,5 +1805,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ---
 
 **Version**: 1.0.0
-**Last Updated**: October 2023
+**Last Updated**: January 2025
 **Maintainer**: Splicer Cohort Team
+**Supported Distributions**: Ubuntu 20.04+, Arch Linux, EndeavourOS
