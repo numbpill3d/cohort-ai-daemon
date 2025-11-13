@@ -4,12 +4,16 @@
 # Complete dependency list for the Splicer's Cohort daemon system
 # Includes all production and development dependencies
 #
+# Python Version: 3.9+ (3.11+ recommended, 3.13+ for Arch/EndeavourOS)
+# Tested on: Ubuntu 20.04+, Arch Linux, EndeavourOS
+#
 # Installation:
-#   Production: pip install -r requirements.txt --only-binary all
+#   Production: pip install -r requirements.txt
 #   Development: pip install -r requirements.txt
-#   Optional AI providers: pip install -r requirements.txt[ai-optional]
+#   Virtual Environment (recommended): python -m venv venv && source venv/bin/activate && pip install -r requirements.txt
 #
 # For deployment scripts, use: pip install --user -r requirements.txt
+# Last Updated: January 2025
 # =============================================================================
 
 # =============================================================================
@@ -17,61 +21,61 @@
 # =============================================================================
 
 # FastAPI Web Framework & ASGI Server
-fastapi>=0.104.0,<1.0.0
-uvicorn[standard]>=0.24.0,<1.0.0
-starlette>=0.27.0,<1.0.0
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+starlette>=0.41.0,<1.0.0
 
 # Database & ORM
 sqlalchemy[asyncio]>=2.0.0,<3.0.0
-aiosqlite>=0.19.0,<1.0.0
-alembic>=1.12.0,<2.0.0
+aiosqlite>=0.20.0,<1.0.0
+alembic>=1.14.0,<2.0.0
 
 # Data Validation & Settings
-pydantic>=2.0.0,<3.0.0
-pydantic-settings>=2.0.0,<3.0.0
+pydantic>=2.10.0,<3.0.0
+pydantic-settings>=2.7.0,<3.0.0
 
 # Authentication & Security
 python-jose[cryptography]>=3.3.0,<4.0.0
 passlib[bcrypt]>=1.7.0,<2.0.0
-cryptography>=41.0.0,<45.0.0
-python-multipart>=0.0.6,<1.0.0
+cryptography>=44.0.0,<46.0.0
+python-multipart>=0.0.20,<1.0.0
 
 # HTTP Clients & WebSocket Support
-aiohttp>=3.9.0,<4.0.0
-httpx>=0.25.0,<1.0.0
-websockets>=12.0,<15.0
+aiohttp>=3.11.0,<4.0.0
+httpx>=0.28.0,<1.0.0
+websockets>=14.0,<15.0
 
 # Configuration & Environment
 python-dotenv>=1.0.0,<2.0.0
-pyyaml>=6.0,<8.0
+pyyaml>=6.0.2,<8.0
 # tomllib is built-in for Python 3.11+, no need to install separately
 
 # Scheduling & Background Tasks
-APScheduler>=3.10.0,<4.0.0
+APScheduler>=3.11.0,<4.0.0
 
 # System Monitoring & Utilities
-psutil>=5.9.0,<7.0.0
-watchdog>=3.0.0,<5.0.0
+psutil>=6.1.0,<7.0.0
+watchdog>=6.0.0,<7.0.0
 
 # JSON Processing & Utilities
-orjson>=3.9.0,<4.0.0
-typing-extensions>=4.8.0,<5.0.0
-pytz>=2023.3,<2025.0
-colorama>=0.4.0,<1.0.0
+orjson>=3.10.0,<4.0.0
+typing-extensions>=4.12.0,<5.0.0
+pytz>=2024.2,<2026.0
+colorama>=0.4.6,<1.0.0
 
 # =============================================================================
 # AI INTEGRATION DEPENDENCIES (Required for AI functionality)
 # =============================================================================
 
 # Core AI Libraries
-openai>=1.3.0,<2.0.0
-anthropic>=0.7.0,<1.0.0
-tiktoken>=0.5.0,<1.0.0
+openai>=1.58.0,<2.0.0
+anthropic>=0.42.0,<1.0.0
+tiktoken>=0.8.0,<1.0.0
 
 # =============================================================================
 # TELEGRAM BOT DEPENDENCIES (Required for bot functionality)
 # =============================================================================
-python-telegram-bot[all]>=20.0,<21.0
+python-telegram-bot[all]>=21.9,<22.0
 
 # =============================================================================
 # OPTIONAL PRODUCTION DEPENDENCIES (Install with --extra-index-url or separately)
@@ -92,23 +96,23 @@ python-telegram-bot[all]>=20.0,<21.0
 # =============================================================================
 
 # Testing Framework
-pytest>=7.4.0,<9.0.0
-pytest-asyncio>=0.21.0,<1.0.0
-pytest-cov>=4.0.0,<6.0.0
+pytest>=8.3.0,<9.0.0
+pytest-asyncio>=0.24.0,<1.0.0
+pytest-cov>=6.0.0,<7.0.0
 
 # Code Quality & Linting
-black>=23.0.0,<25.0.0
-flake8>=6.0.0,<8.0.0
-mypy>=1.5.0,<2.0.0
-isort>=5.12.0,<7.0.0
+black>=24.10.0,<26.0.0
+flake8>=7.1.0,<8.0.0
+mypy>=1.13.0,<2.0.0
+isort>=5.13.0,<7.0.0
 
 # Documentation
-mkdocs>=1.5.0,<2.0.0
-mkdocs-material>=9.4.0,<10.0.0
+mkdocs>=1.6.0,<2.0.0
+mkdocs-material>=9.5.0,<10.0.0
 
 # Development Tools
-rich>=13.7.0,<14.0.0
-pre-commit>=3.0.0,<5.0.0
+rich>=13.9.0,<14.0.0
+pre-commit>=4.0.0,<5.0.0
 
 # =============================================================================
 # DEPENDENCY NOTES
@@ -130,9 +134,11 @@ pre-commit>=3.0.0,<5.0.0
 # - Development tools should never be installed in production
 #
 # Compatibility:
-# - Tested with Python 3.9+
+# - Python 3.9+ (minimum), Python 3.11+ (recommended), Python 3.13+ (Arch/EndeavourOS)
+# - Tested on Ubuntu 20.04+, Arch Linux (rolling), EndeavourOS
 # - Asyncio-based for high performance
 # - SQLite for simple deployment, easily replaceable with PostgreSQL
+# - All dependencies support Linux (Ubuntu, Debian, Arch, EndeavourOS)
 #
 # Security Notes:
 # - cryptography and python-jose handle all security operations
