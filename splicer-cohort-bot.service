@@ -13,7 +13,7 @@ Environment=PYTHONPATH=/opt/cohort-ai-vps-daemon
 Environment=CONFIG_FILE=/opt/cohort-ai-vps-daemon/config.json
 Environment=BOT_CONFIG_FILE=/opt/cohort-ai-vps-daemon/bot_config.json
 Environment=TELEGRAM_BOT_TOKEN_FILE=/opt/cohort-ai-vps-daemon/.bot_token
-ExecStart=/usr/bin/python3 -m bot.main --config /opt/cohort-ai-vps-daemon/bot_config.json
+ExecStart=/usr/bin/env python -m bot.main --config /opt/cohort-ai-vps-daemon/bot_config.json
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure
 RestartSec=10s

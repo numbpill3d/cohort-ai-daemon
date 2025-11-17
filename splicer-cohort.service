@@ -12,7 +12,7 @@ Environment=PYTHONPATH=/opt/cohort-ai-vps-daemon
 Environment=CONFIG_FILE=/opt/cohort-ai-vps-daemon/config.json
 Environment=API_CONFIG_PATH=/opt/cohort-ai-vps-daemon/api_config.json
 Environment=BOT_CONFIG_FILE=/opt/cohort-ai-vps-daemon/bot_config.json
-ExecStart=/usr/bin/python3 /opt/cohort-ai-vps-daemon/run_api.py --host 0.0.0.0 --port 8000 --workers 2
+ExecStart=/usr/bin/env python /opt/cohort-ai-vps-daemon/run_api.py --host 0.0.0.0 --port 8000 --workers 2
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure
 RestartSec=5s

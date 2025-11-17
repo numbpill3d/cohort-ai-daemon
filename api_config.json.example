@@ -1,0 +1,18 @@
+{
+  "api_keys": [
+    {
+      "key_id": "default",
+      "key_hash": "CHANGE_THIS_HASH",
+      "name": "Default Development Key",
+      "permissions": [
+        "admin",
+        "write",
+        "read"
+      ],
+      "rate_limit": 1000,
+      "created_at": "2025-10-22T22:18:22.321934",
+      "last_used": null,
+      "is_active": true
+    }
+  ]
+}
