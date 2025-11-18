@@ -1,0 +1,52 @@
+{
+  "telegram": {
+    "bot_token": "YOUR_BOT_TOKEN_HERE",
+    "api_url": "https://api.telegram.org/bot",
+    "webhook_url": null,
+    "webhook_port": 8080,
+    "enable_webhook": false,
+    "polling_timeout": 30,
+    "max_retries": 3,
+    "retry_delay": 1.0
+  },
+  "message_handler": {
+    "max_context_messages": 50,
+    "max_context_tokens": 4000,
+    "response_max_tokens": 1000,
+    "default_temperature": 0.7,
+    "duplicate_message_window": 300,
+    "enable_spam_protection": true
+  },
+  "session": {
+    "default_timeout": 3600,
+    "max_sessions_per_user": 3,
+    "cleanup_interval": 300,
+    "enable_persistence": true,
+    "max_session_age": 86400
+  },
+  "rate_limit": {
+    "messages_per_minute": 20,
+    "window_seconds": 60,
+    "enable_rate_limiting": true,
+    "burst_limit": 5
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    "file_path": null,
+    "max_file_size": 10485760,
+    "backup_count": 5
+  },
+  "health_check": {
+    "enabled": true,
+    "interval": 300,
+    "timeout": 30,
+    "retry_attempts": 3
+  },
+  "integrations": {
+    "memory_enabled": true,
+    "ai_enabled": true,
+    "scheduler_enabled": true,
+    "database_url": null
+  }
+}

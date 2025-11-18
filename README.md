@@ -70,6 +70,31 @@ This system combines multiple AI providers (Ollama, OpenAI, Anthropic), intellig
 
 ### Quick Start (One-Command Installation)
 
+**⭐ For Arch Linux / EndeavourOS** (Optimized - Recommended):
+
+```bash
+# Clone the repository
+git clone https://github.com/your-repo/splicer-cohort.git
+cd splicer-cohort
+
+# Run Arch-optimized automated installation
+sudo ./install-arch.sh
+
+# Configure your Telegram bot token
+sudo nano /opt/cohort-ai-vps-daemon/.bot_token
+
+# Start services
+sudo systemctl start splicer-cohort.service
+sudo systemctl start splicer-cohort-bot.service
+```
+
+📚 **See [ARCH_LINUX_GUIDE.md](ARCH_LINUX_GUIDE.md) for complete Arch Linux documentation**
+🚀 **See [QUICK_START_ARCH.md](QUICK_START_ARCH.md) for Arch Linux quick reference**
+
+---
+
+**For Ubuntu / Debian**:
+
 ```bash
 # Clone the repository
 git clone https://github.com/your-repo/splicer-cohort.git

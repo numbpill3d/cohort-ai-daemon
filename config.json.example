@@ -1,0 +1,208 @@
+{
+  "_comment": "Unified Configuration for Splicer Cohort Daemon",
+  "_description": "This configuration file consolidates all settings for the Splicer daemon. Environment variables take precedence over these values. Use '***masked***' for sensitive data in exports.",
+
+  "database": {
+    "_comment": "Database connection settings",
+    "url": "sqlite+aiosqlite:///./database.db",
+    "pool_size": 10,
+    "max_overflow": 20,
+    "pool_timeout": 30,
+    "pool_recycle": 3600,
+    "echo": false,
+    "isolation_level": null
+  },
+
+  "ai": {
+    "_comment": "AI integration settings",
+    "default_provider": "ollama",
+    "providers": {
+      "ollama": {
+        "base_url": "http://localhost:11434",
+        "model": "llama2",
+        "max_tokens": 4000,
+        "temperature": 0.7,
+        "timeout": 30,
+        "max_retries": 3,
+        "retry_delay": 1.0,
+        "enabled": true
+      },
+      "openai": {
+        "base_url": "",
+        "api_key": "YOUR_OPENAI_API_KEY_HERE",
+        "model": "gpt-3.5-turbo",
+        "max_tokens": 4000,
+        "temperature": 0.7,
+        "timeout": 30,
+        "max_retries": 3,
+        "retry_delay": 1.0,
+        "enabled": false
+      },
+      "claude": {
+        "base_url": "",
+        "api_key": "YOUR_ANTHROPIC_API_KEY_HERE",
+        "model": "claude-3-sonnet-20240229",
+        "max_tokens": 4000,
+        "temperature": 0.7,
+        "timeout": 30,
+        "max_retries": 3,
+        "retry_delay": 1.0,
+        "enabled": false
+      }
+    }
+  },
+
+  "bot": {
+    "_comment": "Telegram bot settings",
+    "telegram": {
+      "bot_token": "YOUR_TELEGRAM_BOT_TOKEN_HERE",
+      "api_url": "https://api.telegram.org/bot",
+      "webhook_url": null,
+      "webhook_port": 8080,
+      "enable_webhook": false,
+      "polling_timeout": 30,
+      "max_retries": 3,
+      "retry_delay": 1.0,
+      "max_message_length": 4096
+    },
+    "message_handler": {
+      "max_context_messages": 50,
+      "max_context_tokens": 4000,
+      "response_max_tokens": 1000,
+      "default_temperature": 0.7,
+      "duplicate_message_window": 300,
+      "enable_spam_protection": true
+    },
+    "session": {
+      "default_timeout": 3600,
+      "max_sessions_per_user": 3,
+      "cleanup_interval": 300,
+      "enable_persistence": true,
+      "max_session_age": 86400
+    },
+    "rate_limit": {
+      "messages_per_minute": 20,
+      "window_seconds": 60,
+      "enable_rate_limiting": true,
+      "burst_limit": 5
+    }
+  },
+
+  "scheduler": {
+    "_comment": "Autonomous scheduler settings",
+    "enabled": true,
+    "interval_minutes_min": 15,
+    "interval_minutes_max": 45,
+    "batch_size": 10,
+    "max_concurrent_decisions": 5,
+    "rate_limit_window_hours": 24,
+    "rate_limit_max_contacts": 3,
+    "enable_health_monitoring": true,
+    "health_check_interval_minutes": 30
+  },
+
+  "memory": {
+    "_comment": "Memory management settings",
+    "cleanup": {
+      "max_age_days": 30,
+      "min_importance_score": 3.0,
+      "max_memories_per_cleanup": 1000,
+      "auto_cleanup_enabled": true,
+      "cleanup_schedule": "0 2 * * *"
+    },
+    "compression": {
+      "auto_compress_enabled": true,
+      "compress_after_days": 14,
+      "default_summary_format": "brief",
+      "max_compression_batch_size": 50,
+      "compression_schedule": "0 1 * * *"
+    },
+    "reflection": {
+      "auto_reflection_enabled": true,
+      "daily_reflection_time": "0 9 * * *",
+      "weekly_reflection_day": 1,
+      "milestone_threshold": 100
+    },
+    "importance_scoring": {
+      "content_length_weight": 0.3,
+      "keyword_weight": 0.3,
+      "user_engagement_weight": 2.0,
+      "emotional_significance_weight": 2.0,
+      "recency_weight": 3.0
+    },
+    "storage": {
+      "max_memory_size": 10000,
+      "batch_operation_size": 100
+    }
+  },
+
+  "api": {
+    "_comment": "REST API settings",
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 8000,
+    "cors_origins": ["*"],
+    "cors_allow_credentials": true,
+    "cors_allow_methods": ["*"],
+    "cors_allow_headers": ["*"],
+    "rate_limit_requests": 100,
+    "rate_limit_window_seconds": 60,
+    "enable_cors": true,
+    "enable_rate_limiting": true
+  },
+
+  "logging": {
+    "_comment": "Logging configuration",
+    "level": "INFO",
+    "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    "file_path": null,
+    "max_file_size": 10485760,
+    "backup_count": 5,
+    "enable_console": true,
+    "enable_file": false
+  },
+
+  "security": {
+    "_comment": "Security settings",
+    "enable_api_keys": true,
+    "api_keys": [
+      {
+        "key_id": "default",
+        "key_hash": "CHANGE_THIS_HASH",
+        "name": "Default Development Key",
+        "permissions": ["admin", "write", "read"],
+        "rate_limit": 1000,
+        "created_at": "2025-10-22T22:18:22.321934",
+        "last_used": null,
+        "is_active": true
+      }
+    ],
+    "secret_key": "CHANGE_THIS_SECRET_KEY",
+    "encryption_key": "CHANGE_THIS_ENCRYPTION_KEY",
+    "token_expiry_hours": 24,
+    "enable_audit_logging": true,
+    "max_login_attempts": 5,
+    "lockout_duration_minutes": 15
+  },
+
+  "health_check": {
+    "_comment": "Health monitoring settings",
+    "enabled": true,
+    "interval_seconds": 300,
+    "timeout_seconds": 30,
+    "retry_attempts": 3,
+    "enable_database_check": true,
+    "enable_ai_check": true,
+    "enable_memory_check": true,
+    "enable_scheduler_check": true
+  },
+
+  "runtime": {
+    "_comment": "Runtime configuration",
+    "config_file": "config.json",
+    "auto_reload": true,
+    "reload_interval_seconds": 60,
+    "environment": "development",
+    "debug_mode": false
+  }
+}
